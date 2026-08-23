@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Инвестиционная диагностика · Сергей Романов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0A0E1A;
+  --bg-card: #111827;
+  --bg-elevated: #1A2332;
+  --border: #1F2A3A;
+  --border-strong: #2A3648;
+  --text: #E8EDF5;
+  --text-dim: #8A94A6;
+  --text-mute: #5A6478;
+  --green: #14D89B;
+  --green-dim: rgba(20, 216, 155, 0.15);
+  --blue: #4A9EFF;
+  --blue-dim: rgba(74, 158, 255, 0.15);
+  --red: #FF6B6B;
+  --red-dim: rgba(255, 107, 107, 0.12);
+  --yellow: #F5D547;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at top, rgba(74, 158, 255, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom, rgba(20, 216, 155, 0.05) 0%, transparent 50%),
+    var(--bg);
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+  min-height: 100vh;
+}
+
+.screen { display: none; }
+.screen.active { display: block; animation: fadeIn 0.4s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === INTRO === */
+.intro-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 24px;
+  font-weight: 500;
+}
+
+.intro-title {
+  font-family: var(--serif);
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 600;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+
+.intro-title em {
+  font-style: italic;
+  color: var(--green);
+}
+
+.intro-lead {
+  font-size: 17px;
+  color: var(--text-dim);
+  max-width: 560px;
+  margin-bottom: 40px;
+}
+
+.intro-meta {
+  display: flex;
+  gap: 32px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+.intro-meta-item .n {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text);
+  display: block;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.intro-meta-item .l {
+  font-size: 12px;
+  color: var(--text-mute);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 40px;
+}
+
+.cat-chip {
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.name-input {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  margin-bottom: 12px;
+  transition: border 0.2s;
+}
+
+.name-input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+
+.name-input::placeholder { color: var(--text-mute); }
+
+.btn {
+  display: inline-block;
+  padding: 16px 32px;
+  background: var(--green);
+  color: #0A0E1A;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+  text-decoration: none;
+  text-align: center;
+}
+
+.btn:hover { background: #1EE8AB; transform: translateY(-1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover { border-color: var(--text-dim); background: transparent; }
+
+/* === QUIZ === */
+.progress-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green) 0%, var(--blue) 100%);
+  transition: width 0.4s ease;
+}
+
+.q-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-mute);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.q-category { color: var(--green); }
+
+.q-text {
+  font-family: var(--serif);
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 500;
+  margin-bottom: 32px;
+}
+
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+
+.option {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 15px;
+  color: var(--text);
+  text-align: left;
+  font-family: var(--sans);
+  width: 100%;
+  line-height: 1.5;
+}
+
+.option:hover:not(.selected) {
+  border-color: var(--text-mute);
+  background: var(--bg-elevated);
+}
+
+.option.selected {
+  border-color: var(--green);
+  background: var(--green-dim);
+}
+
+.option-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--text-mute);
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  transition: all 0.2s;
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+.option.selected .option-letter {
+  background: var(--green);
+  color: #0A0E1A;
+  border-color: var(--green);
+}
+
+.nav {
+  display: flex;
+  gap: 12px;
+}
+
+.nav .btn { width: auto; flex: 1; }
+
+/* === RESULTS === */
+.result-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.result-title {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1.15;
+  font-weight: 600;
+  margin-bottom: 40px;
+}
+
+.result-title em { font-style: italic; }
+
+/* Score block */
+.score-block {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 24px;
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 40px;
+  align-items: center;
+}
+
+.score-big {
+  font-family: var(--serif);
+  font-size: 72px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.score-big.strong { color: var(--green); }
+.score-big.medium { color: var(--blue); }
+.score-big.weak { color: var(--red); }
+
+.score-max { color: var(--text-mute); font-size: 28px; }
+
+.score-info-label {
+  font-size: 12px;
+  color: var(--text-mute);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.score-info-verdict {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+
+.score-info-sub {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* Portrait */
+.portrait {
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  border-left: 3px solid var(--green);
+  margin-bottom: 40px;
+}
+
+.portrait-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.portrait-text {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.portrait-text p { margin-bottom: 14px; }
+.portrait-text p:last-child { margin-bottom: 0; }
+
+.portrait-text b { color: var(--green); font-weight: 600; }
+.portrait-text .weak-tag { color: var(--red); font-weight: 600; }
+
+/* Chart */
+.chart-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 16px;
+  margin-bottom: 40px;
+  position: relative;
+}
+
+.chart-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  margin-bottom: 4px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.chart-hint {
+  font-size: 13px;
+  color: var(--text-mute);
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.chart-container {
+  position: relative;
+  height: 440px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* Breakdown */
+.section-h {
+  font-family: var(--serif);
+  font-size: 26px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.section-lead {
+  font-size: 15px;
+  color: var(--text-dim);
+  margin-bottom: 24px;
+}
+
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+
+.brk-item {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.brk-cat {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.brk-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.brk-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+.brk-score {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  min-width: 60px;
+  text-align: right;
+}
+
+.brk-item[data-level="strong"] .brk-bar-fill { background: var(--green); }
+.brk-item[data-level="strong"] .brk-score { color: var(--green); }
+.brk-item[data-level="medium"] .brk-bar-fill { background: var(--blue); }
+.brk-item[data-level="medium"] .brk-score { color: var(--blue); }
+.brk-item[data-level="weak"] .brk-bar-fill { background: var(--red); }
+.brk-item[data-level="weak"] .brk-score { color: var(--red); }
+
+/* Verdict — что подтягивать */
+.verdict {
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 40px;
+}
+
+.verdict-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.verdict-item {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+
+.verdict-item:first-of-type { border-top: none; padding-top: 0; }
+.verdict-item:last-of-type { padding-bottom: 0; }
+
+.verdict-item-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.verdict-item-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.verdict-item-percent {
+  font-size: 13px;
+  color: var(--red);
+  font-weight: 500;
+}
+
+.verdict-item-percent.medium { color: var(--blue); }
+.verdict-item-percent.strong { color: var(--green); }
+
+.verdict-item-text {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* Free voronki */
+.free-block {
+  padding: 28px;
+  background: linear-gradient(135deg, rgba(74, 158, 255, 0.06) 0%, rgba(20, 216, 155, 0.06) 100%);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 32px;
+}
+
+.free-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.free-title {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.free-lead {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+
+.free-item {
+  padding: 18px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.free-item-content { flex: 1; min-width: 240px; }
+
+.free-item-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.free-item-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.free-item-btn {
+  padding: 10px 20px;
+  background: var(--blue);
+  color: #0A0E1A;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.free-item-btn:hover { background: #6BB1FF; }
+
+/* Product cards */
+.recs-section { margin-bottom: 40px; }
+
+.rec-card {
+  padding: 26px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  transition: border 0.2s;
+}
+
+.rec-card:hover { border-color: var(--border-strong); }
+
+.rec-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rec-card-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.rec-card-price {
+  font-size: 15px;
+  color: var(--green);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rec-card-why {
+  font-size: 13px;
+  color: var(--yellow);
+  margin-bottom: 12px;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+
+.rec-card-body {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+
+.rec-card-btn {
+  display: inline-block;
+  padding: 12px 24px;
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.rec-card-btn:hover { background: var(--green); color: #0A0E1A; }
+
+/* Footer */
+.foot {
+  text-align: center;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-mute);
+  letter-spacing: 0.05em;
+  margin-top: 20px;
+}
+
+/* === MOBILE === */
+@media (max-width: 640px) {
+  .wrap { padding: 24px 16px 60px; }
+  .intro-title { font-size: 32px; }
+  .q-text { font-size: 22px; }
+  .result-title { font-size: 28px; }
+  .categories-grid { grid-template-columns: repeat(2, 1fr); }
+  .intro-meta { gap: 20px; }
+  .chart-container { height: 340px; }
+  .score-block { grid-template-columns: 1fr; text-align: left; padding: 24px; }
+  .score-big { font-size: 56px; }
+  .section-h { font-size: 22px; }
+  .portrait, .verdict, .free-block { padding: 22px; }
+  .rec-card { padding: 22px; }
+  .rec-card-title { font-size: 19px; }
+  .free-title { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-eyebrow">Диагностика · 54 вопроса · 12–15 минут</div>
+    <h1 class="intro-title">Насколько вы <em>прошарены</em> в инвестициях?</h1>
+    <p class="intro-lead">
+      Пройдите тест — получите развёрнутый портрет знаний по 9 сферам: от облигаций и российского рынка до крипты, металлов и понимания макроэкономики. На выходе — карта сильных зон, что критично подтянуть и куда двигаться дальше.
+    </p>
+
+    <div class="intro-meta">
+      <div class="intro-meta-item">
+        <span class="n">54</span>
+        <span class="l">вопроса</span>
+      </div>
+      <div class="intro-meta-item">
+        <span class="n">9</span>
+        <span class="l">сфер</span>
+      </div>
+      <div class="intro-meta-item">
+        <span class="n">15</span>
+        <span class="l">минут</span>
+      </div>
+    </div>
+
+    <div class="categories-grid">
+      <div class="cat-chip">Облигации</div>
+      <div class="cat-chip">РФ акции</div>
+      <div class="cat-chip">США акции</div>
+      <div class="cat-chip">Криптовалюта</div>
+      <div class="cat-chip">Накопления</div>
+      <div class="cat-chip">Макро / ДКП</div>
+      <div class="cat-chip">Недвижимость</div>
+      <div class="cat-chip">Трейдинг</div>
+      <div class="cat-chip">Металлы</div>
+    </div>
+
+    <input type="text" class="name-input" id="userName" placeholder="Как к вам обращаться (по желанию)">
+    <button class="btn" onclick="startQuiz()">Начать диагностику</button>
+  </div>
+
+  <!-- ============ QUIZ ============ -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="q-meta">
+      <span class="q-category" id="qCategory"></span>
+      <span id="qCounter"></span>
+    </div>
+    <h2 class="q-text" id="qText"></h2>
+    <div class="options" id="qOptions"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" id="btnBack" onclick="prevQ()">Назад</button>
+      <button class="btn" id="btnNext" onclick="nextQ()" disabled>Далее</button>
+    </div>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div class="screen" id="screen-results">
+    <div class="result-eyebrow">Инвестиционный портрет</div>
+    <h1 class="result-title" id="resultTitle">Итог</h1>
+
+    <!-- Score -->
+    <div class="score-block">
+      <div>
+        <span class="score-big" id="totalScore">0</span><span class="score-max">/54</span>
+      </div>
+      <div>
+        <div class="score-info-label">Общий уровень</div>
+        <div class="score-info-verdict" id="totalVerdict"></div>
+        <div class="score-info-sub" id="totalSub"></div>
+      </div>
+    </div>
+
+    <!-- Portrait -->
+    <div class="portrait">
+      <div class="portrait-eyebrow">Разбор Сергея</div>
+      <div class="portrait-text" id="portraitText"></div>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-wrap">
+      <div class="chart-title">Карта знаний</div>
+      <div class="chart-hint">чем шире форма — тем сильнее вы в этой сфере</div>
+      <div class="chart-container">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Breakdown -->
+    <h3 class="section-h">По сферам</h3>
+    <div class="breakdown" id="breakdown"></div>
+
+    <!-- Verdict — что подтягивать -->
+    <div class="verdict" id="verdictBlock">
+      <div class="verdict-title" id="verdictTitle">Что подтягивать в первую очередь</div>
+      <div id="verdictItems"></div>
+    </div>
+
+    <!-- Free voronki -->
+    <div class="free-block" id="freeBlock" style="display:none">
+      <div class="free-eyebrow">Бесплатно · для старта</div>
+      <div class="free-title">Начните с этих инструментов</div>
+      <div class="free-lead">Разбираетесь без пропусков — по деньгам, которые у вас уже есть.</div>
+      <div id="freeItems"></div>
+    </div>
+
+    <!-- Product recommendations -->
+    <div class="recs-section">
+      <h3 class="section-h">Что взять для системного роста</h3>
+      <p class="section-lead" id="recsLead"></p>
+      <div id="recsList"></div>
+    </div>
+
+    <button class="btn btn-ghost" onclick="restart()">Пройти заново</button>
+
+    <div class="foot">Сергей Романов · инвестиции без инфоцыганства</div>
+  </div>
+
+</div>
+
+<script>
+// ============ CONFIG ============
+// URL Google Apps Script вебхука для сохранения результатов (опционально)
+const WEBHOOK_URL = '';
+
+// Ссылки на продукты
+const LINKS = {
+  bonds:    'https://romanov-invest.getcourse.ru/int_obl',
+  stocks:   'https://romanov-invest.getcourse.ru/intens',
+  dual:     'https://romanov-invest.getcourse.ru/int_all',
+  strategy: 'https://t.me/tribute/app?startapp=sNdm',
+  package:  'https://romanov-invest.getcourse.ru/package',
+  redclub:  'https://t.me/sromanovsupport',
+  // Бесплатные воронки — подставьте актуальные ссылки
+  free_calc: 'https://t.me/YOUR_BOT?start=calc',    // калькулятор куда вложить
+  free_diag: 'https://t.me/YOUR_BOT?start=diag'     // диагностика покупательной способности
+};
+
+// ============ КАТЕГОРИИ ============
+const CATEGORIES = {
+  bonds:    { label: 'Облигации',    short: 'Облигации' },
+  rus:      { label: 'РФ акции',     short: 'РФ акции' },
+  usa:      { label: 'США акции',    short: 'США акции' },
+  crypto:   { label: 'Криптовалюта', short: 'Крипта' },
+  savings:  { label: 'Накопления',   short: 'Накопления' },
+  macro:    { label: 'Макро / ДКП',  short: 'Макро' },
+  realty:   { label: 'Недвижимость', short: 'Недвижимость' },
+  trading:  { label: 'Трейдинг',     short: 'Трейдинг' },
+  metals:   { label: 'Металлы',      short: 'Металлы' }
+};
+
+// Категорийные пояснения для слабых зон — экспертный тон
+const CAT_WEAK_EXPLAIN = {
+  bonds:   'Без облигаций вы отсекаете себя от инструмента с доходностью до 25% годовых при рисках заметно ниже, чем в акциях. Это база любого спокойного портфеля.',
+  rus:     'Российский рынок платит одни из самых высоких дивидендов в мире. Не понимать, как читать отчёты, отсечки, ЛДВ — значит игнорировать доходность у себя под носом.',
+  usa:     'Западные акции — это валютная диверсификация. Без них весь ваш капитал висит на одной валюте, и любое ослабление рубля бьёт по покупательной способности.',
+  crypto:  'Крипта на споте — отдельный класс активов с самой высокой доходностью и своими правилами. Обходить её из-за незнания = терять деньги, которые уже сейчас на столе.',
+  savings: 'Деньги на счёте под 0% при инфляции 8% теряют покупательную способность каждый год. Без понимания реальной доходности вы просто не видите, как таете.',
+  macro:   'Без макро вы не увидите разворот рынка. ЦБ двигает ставку — меняется вся картина: и облигации, и акции, и вклады. Не понимая этого, вы всегда действуете постфактум.',
+  realty:  'Недвижимость — не всегда лучшая инвестиция. Без понимания срока окупаемости, эскроу, ЗПИФ вы можете заморозить капитал на десятилетие с доходностью ниже депозита.',
+  trading: 'Трейдинг обещает быстрые деньги, но 70–90% розничных теряют их в первый год. Без понимания механики плеч, стопов и волатильности вы окажетесь в этой статистике.',
+  metals:  'Металлы — защитный актив. В кризисы они спасают портфель. Не разбираться в них — значит быть уязвимым перед следующим шоком, а он рано или поздно приходит.'
+};
+
+// ============ ВОПРОСЫ ============
+// Правильный ответ всегда указан по индексу. Порядок вариантов перемешивается при старте.
+const QUESTIONS = [
+  // === ОБЛИГАЦИИ ===
+  { cat: 'bonds', q: 'Что такое ОФЗ?', opts: [
+    'Облигация федерального займа — долг государства',
+    'Обязательный финансовый залог',
+    'Общероссийский фонд займов',
+    'Оферта на финансовое зачисление'
+  ], correct: 0 },
+  { cat: 'bonds', q: 'Что означает купон облигации?', opts: [
+    'Регулярный процентный платёж держателю',
+    'Скидка при покупке',
+    'Право на досрочное погашение',
+    'Комиссия брокера'
+  ], correct: 0 },
+  { cat: 'bonds', q: 'Что происходит с ценой обращающейся облигации при росте ключевой ставки?', opts: [
+    'Растёт',
+    'Падает',
+    'Не меняется',
+    'Зависит от эмитента'
+  ], correct: 1 },
+  { cat: 'bonds', q: 'Что такое оферта по облигации?', opts: [
+    'Обязательство эмитента выкупить бумагу в определённую дату',
+    'Гарантия минимальной доходности',
+    'Первичное размещение',
+    'Реклама выпуска'
+  ], correct: 0 },
+  { cat: 'bonds', q: 'Что чувствительнее к изменению ставки: длинные ОФЗ или короткие?', opts: [
+    'Длинные — сильнее колеблются в цене',
+    'Короткие — сильнее колеблются в цене',
+    'Одинаково',
+    'Зависит от банка-брокера'
+  ], correct: 0 },
+  { cat: 'bonds', q: 'Что такое дюрация облигации?', opts: [
+    'Календарный срок до погашения',
+    'Средневзвешенный срок возврата вложенных денег',
+    'Дата первого купона',
+    'Периодичность выплат'
+  ], correct: 1 },
+
+  // === РФ АКЦИИ ===
+  { cat: 'rus', q: '«Голубые фишки» на российском рынке — это:', opts: [
+    'Крупнейшие и наиболее ликвидные компании',
+    'Компании, платящие максимальные дивиденды',
+    'Молодые технологичные компании',
+    'Компании из чёрного списка ЦБ'
+  ], correct: 0 },
+  { cat: 'rus', q: 'Индекс Мосбиржи (IMOEX) отражает:', opts: [
+    'Цену золота на Мосбирже',
+    'Совокупную динамику самых торгуемых российских акций',
+    'Уровень инфляции в РФ',
+    'Курс рубля к доллару'
+  ], correct: 1 },
+  { cat: 'rus', q: 'Что такое дивидендная отсечка?', opts: [
+    'Дата закрытия реестра для получения дивидендов',
+    'Максимальный размер дивиденда',
+    'Ограничение налоговой льготы',
+    'Штраф за досрочную продажу'
+  ], correct: 0 },
+  { cat: 'rus', q: 'Что даёт льгота долгосрочного владения (ЛДВ)?', opts: [
+    'Скидку на брокерскую комиссию',
+    'Освобождение от НДФЛ при владении бумагой от 3 лет',
+    'Бесплатное обслуживание счёта',
+    'Гарантированный дивиденд'
+  ], correct: 1 },
+  { cat: 'rus', q: 'Как называется первичное размещение акций компании на бирже?', opts: [
+    'IPO', 'SPO', 'M&A', 'ETF'
+  ], correct: 0 },
+  { cat: 'rus', q: 'Что происходит с акцией после сплита 1:10?', opts: [
+    'Цена делится на 10, количество бумаг растёт в 10 раз',
+    'Цена растёт в 10 раз',
+    'Акция изымается из обращения',
+    'Компания уходит с биржи'
+  ], correct: 0 },
+
+  // === США АКЦИИ ===
+  { cat: 'usa', q: 'Что такое S&P 500?', opts: [
+    'Индекс 500 крупнейших публичных компаний США',
+    'Налог на доход в США',
+    'Криптовалюта',
+    'Американская облигация'
+  ], correct: 0 },
+  { cat: 'usa', q: 'Что такое токенизированная акция?', opts: [
+    'Криптоактив, отражающий цену реальной акции',
+    'Акция, купленная в токенах вместо рублей',
+    'Акция криптостартапа',
+    'NFT на компанию'
+  ], correct: 0 },
+  { cat: 'usa', q: 'NASDAQ — это преимущественно:', opts: [
+    'Биржа технологических компаний',
+    'Биржа сырьевых товаров',
+    'Валютная биржа',
+    'Криптобиржа'
+  ], correct: 0 },
+  { cat: 'usa', q: 'Что такое ETF?', opts: [
+    'Биржевой фонд, торгуемый как акция',
+    'Тип облигации',
+    'Обменный курс',
+    'Разновидность фьючерса'
+  ], correct: 0 },
+  { cat: 'usa', q: 'Дивиденды по акциям США чаще всего платятся:', opts: [
+    'Ежедневно',
+    'Раз в квартал',
+    'Раз в 5 лет',
+    'Никогда'
+  ], correct: 1 },
+  { cat: 'usa', q: 'Тикер AAPL на NASDAQ — это:', opts: [
+    'Apple', 'American Airlines', 'Amazon', 'Alphabet'
+  ], correct: 0 },
+
+  // === КРИПТА ===
+  { cat: 'crypto', q: 'Что такое спотовая покупка криптовалюты?', opts: [
+    'Покупка реального актива с зачислением на кошелёк',
+    'Покупка с плечом',
+    'Ставка на падение',
+    'Долгосрочный производный контракт'
+  ], correct: 0 },
+  { cat: 'crypto', q: 'Что такое биткоин-халвинг?', opts: [
+    'Событие раз в ~4 года, когда награда майнеров сокращается вдвое',
+    'Ежегодная дивидендная выплата',
+    'Разделение блокчейна на две сети',
+    'Обновление кошелька'
+  ], correct: 0 },
+  { cat: 'crypto', q: 'Что такое сид-фраза (seed-фраза)?', opts: [
+    'Набор слов для восстановления криптокошелька',
+    'Пароль от биржевого аккаунта',
+    'Код подтверждения транзакции',
+    'Имя кошелька'
+  ], correct: 0 },
+  { cat: 'crypto', q: 'Что такое стейблкоин?', opts: [
+    'Криптовалюта, привязанная к стоимости фиатной валюты',
+    'Самая волатильная криптовалюта',
+    'Токен акции',
+    'Государственная криптовалюта'
+  ], correct: 0 },
+  { cat: 'crypto', q: 'Кошелёк, где приватные ключи хранит биржа, называется:', opts: [
+    'Кастодиальный',
+    'Холодный',
+    'Аппаратный',
+    'Некастодиальный'
+  ], correct: 0 },
+  { cat: 'crypto', q: 'Что общего у Ethereum и Bitcoin?', opts: [
+    'Оба работают на блокчейне',
+    'Оба выпускает одна компания',
+    'Оба обеспечены золотом',
+    'Оба выпущены центральными банками'
+  ], correct: 0 },
+
+  // === НАКОПЛЕНИЯ ===
+  { cat: 'savings', q: 'На какую сумму страхуются вклады физлиц в РФ (АСВ)?', opts: [
+    'До 1,4 млн рублей на вкладчика в одном банке',
+    'До 10 млн рублей в любом банке',
+    'Полностью на любую сумму',
+    'АСВ не страхует физлиц'
+  ], correct: 0 },
+  { cat: 'savings', q: 'Реальная доходность вклада — это:', opts: [
+    'Номинальная ставка минус инфляция',
+    'Ставка плюс инфляция',
+    'Ставка минус налог на прибыль',
+    'Годовая ставка × срок вклада'
+  ], correct: 0 },
+  { cat: 'savings', q: 'Что такое накопительный счёт?', opts: [
+    'Счёт с процентом на остаток и свободным доступом к деньгам',
+    'Депозит на 10+ лет без возможности снятия',
+    'Пенсионный счёт от государства',
+    'Счёт для ИИС'
+  ], correct: 0 },
+  { cat: 'savings', q: 'НДФЛ с процентов по вкладам:', opts: [
+    'Платится с части процентов, превышающей необлагаемый минимум',
+    'Платится со всей суммы процентов независимо от размера',
+    'Взимается только с валютных вкладов',
+    'Не платится никогда'
+  ], correct: 0 },
+  { cat: 'savings', q: 'Диверсификация накоплений — это:', opts: [
+    'Распределение денег по разным инструментам и валютам',
+    'Хранение всех денег в одном банке под максимальный процент',
+    'Обмен всех рублей на доллары',
+    'Открытие ИИС'
+  ], correct: 0 },
+  { cat: 'savings', q: 'Что произойдёт с покупательной способностью денег на счёте под 0% при инфляции 8% за год?', opts: [
+    'Снизится примерно на 8%',
+    'Останется прежней',
+    'Вырастет',
+    'Зависит от курса доллара'
+  ], correct: 0 },
+
+  // === МАКРО / ДКП ===
+  { cat: 'macro', q: 'Что такое ключевая ставка ЦБ?', opts: [
+    'Ставка, по которой ЦБ предоставляет ликвидность коммерческим банкам',
+    'Курс рубля к доллару',
+    'Ставка налога на инвестдоход',
+    'Средняя ставка по вкладам населения'
+  ], correct: 0 },
+  { cat: 'macro', q: 'При повышении ключевой ставки доходности по новым вкладам обычно:', opts: [
+    'Растут',
+    'Падают',
+    'Не меняются',
+    'Обнуляются'
+  ], correct: 0 },
+  { cat: 'macro', q: 'Годовая инфляция 8% означает:', opts: [
+    'Товары в среднем подорожали на 8% за год',
+    'Зарплаты выросли на 8%',
+    'ЦБ повысил ставку на 8%',
+    'Курс доллара вырос на 8%'
+  ], correct: 0 },
+  { cat: 'macro', q: 'Кто в РФ устанавливает ключевую ставку?', opts: [
+    'Совет директоров ЦБ РФ',
+    'Президент',
+    'Госдума',
+    'Мосбиржа'
+  ], correct: 0 },
+  { cat: 'macro', q: 'Что часто происходит с ценой длинных ОФЗ при снижении ключевой ставки?', opts: [
+    'Цена растёт',
+    'Цена падает',
+    'Не меняется',
+    'Ставка не влияет на облигации'
+  ], correct: 0 },
+  { cat: 'macro', q: 'Жёсткая денежно-кредитная политика — это:', opts: [
+    'Высокая ставка для сдерживания инфляции',
+    'Низкая ставка для стимулирования экономики',
+    'Запрет валютных операций',
+    'Заморозка вкладов населения'
+  ], correct: 0 },
+
+  // === НЕДВИЖИМОСТЬ ===
+  { cat: 'realty', q: 'Что показывает срок окупаемости при сдаче квартиры в аренду?', opts: [
+    'За сколько лет аренда отобьёт цену покупки',
+    'Срок ипотечного кредита',
+    'Дату продажи объекта',
+    'Гарантийный срок застройщика'
+  ], correct: 0 },
+  { cat: 'realty', q: 'При росте ключевой ставки рыночная ипотека обычно:', opts: [
+    'Дорожает',
+    'Дешевеет',
+    'Полностью замораживается',
+    'Не меняется'
+  ], correct: 0 },
+  { cat: 'realty', q: 'Что такое ЗПИФ недвижимости?', opts: [
+    'Закрытый паевой фонд, вкладывающий деньги в объекты недвижимости',
+    'Реестр всех сделок с недвижимостью',
+    'Государственная субсидия на жильё',
+    'Тип ипотечного кредита'
+  ], correct: 0 },
+  { cat: 'realty', q: 'Основной риск покупки квартиры на этапе котлована:', opts: [
+    'Задержка сдачи или банкротство застройщика',
+    'Гарантированный убыток при перепродаже',
+    'Двойной налог с покупки',
+    'Полный запрет перепродажи'
+  ], correct: 0 },
+  { cat: 'realty', q: 'Эскроу-счёт при покупке новостройки — это:', opts: [
+    'Счёт, где деньги дольщика лежат до сдачи дома',
+    'Счёт застройщика для оплаты стройки',
+    'Расчёт с риэлтором',
+    'Форма налогового вычета'
+  ], correct: 0 },
+  { cat: 'realty', q: 'Средняя доходность долгосрочной аренды жилья в крупных городах РФ:', opts: [
+    '4–7% годовых от стоимости',
+    '20–30% годовых',
+    '50% годовых',
+    'Всегда выше ОФЗ'
+  ], correct: 0 },
+
+  // === ТРЕЙДИНГ ===
+  { cat: 'trading', q: 'Основное отличие трейдинга от инвестирования:', opts: [
+    'Короткий горизонт сделок и активные операции',
+    'Только валютные операции',
+    'Работа без брокера',
+    'Гарантированная доходность'
+  ], correct: 0 },
+  { cat: 'trading', q: 'Что такое плечо (маржинальная торговля)?', opts: [
+    'Заём у брокера для сделки на сумму больше своих средств',
+    'Комиссия брокера за сделку',
+    'Скидка на налог',
+    'Тип облигации'
+  ], correct: 0 },
+  { cat: 'trading', q: 'Стоп-лосс — это:', opts: [
+    'Автоматическое закрытие позиции при заданном убытке',
+    'Гарантия брокера от потерь',
+    'Уровень максимальной прибыли',
+    'Дневной лимит на количество сделок'
+  ], correct: 0 },
+  { cat: 'trading', q: 'Главная причина стабильных потерь у большинства трейдеров-новичков:', opts: [
+    'Эмоциональные решения и отсутствие системы',
+    'Слишком редкие сделки',
+    'Слишком консервативный подход',
+    'Работа с ОФЗ'
+  ], correct: 0 },
+  { cat: 'trading', q: 'Какая доля розничных трейдеров теряет деньги в первый год, по статистике брокеров?', opts: [
+    'Большинство (70–90%)',
+    'Меньше 10%',
+    'Ровно половина',
+    'Никто не теряет'
+  ], correct: 0 },
+  { cat: 'trading', q: 'Волатильность актива — это:', opts: [
+    'Размах колебаний цены за период',
+    'Гарантированная доходность',
+    'Дивидендная политика',
+    'Кредитный рейтинг эмитента'
+  ], correct: 0 },
+
+  // === МЕТАЛЛЫ ===
+  { cat: 'metals', q: 'ОМС — это:', opts: [
+    'Обезличенный металлический счёт',
+    'Обязательное металлическое страхование',
+    'Общий металлический склад',
+    'Отчёт по металлам'
+  ], correct: 0 },
+  { cat: 'metals', q: 'Как золото исторически ведёт себя во время высокой инфляции и кризисов?', opts: [
+    'Часто растёт как защитный актив',
+    'Всегда падает',
+    'Замораживается ЦБ',
+    'Не двигается'
+  ], correct: 0 },
+  { cat: 'metals', q: 'Главный минус физических золотых слитков для розничного инвестора:', opts: [
+    'Большой спред при покупке-продаже, хранение, проверка пробы',
+    'Их запрещено покупать физлицам',
+    'Отсутствие спроса на рынке',
+    'Их нельзя завещать'
+  ], correct: 0 },
+  { cat: 'metals', q: 'Биржевой фонд на золото — это:', opts: [
+    'Фонд, чья цена следует за ценой золота, торгуется как акция',
+    'Государственный склад металлов',
+    'Ювелирная сеть',
+    'Программа обмена лома'
+  ], correct: 0 },
+  { cat: 'metals', q: 'Серебро в сравнении с золотом обычно:', opts: [
+    'Более волатильное',
+    'Менее волатильное',
+    'Одинаково стабильно',
+    'Никогда не растёт'
+  ], correct: 0 },
+  { cat: 'metals', q: 'Основной риск ОМС по сравнению с вкладом:', opts: [
+    'Не застрахован АСВ, зависит от банка',
+    'Обязательная физическая доставка',
+    'Запрет продажи чаще раза в год',
+    'Полное отсутствие рисков — самый надёжный инструмент'
+  ], correct: 0 }
+];
+
+// ============ ПРОДУКТЫ ============
+const PRODUCTS = {
+  bonds: {
+    title: 'Интенсив по облигациям + 3 портфеля',
+    price: '990 ₽',
+    body: 'Полная запись интенсива: как собрать портфель с доходностью до 20% на годы вперёд, несмотря на инфляцию и снижение ставки ЦБ. В подарок — 3 готовых портфеля с разным уровнем риска. Бессрочный доступ.',
+    link: LINKS.bonds
+  },
+  stocks: {
+    title: 'Интенсив по западным акциям',
+    price: '790 ₽',
+    body: 'Пошагово: как отбирать, покупать и продавать акции западных компаний по личной стратегии Сергея. Критерии отбора, инфраструктура, логика входа и выхода. Бессрочный доступ.',
+    link: LINKS.stocks
+  },
+  dual: {
+    title: 'Двойной пакет: акции + облигации + prestocks',
+    price: '1 490 ₽',
+    body: 'Оба интенсива вместе плюс отдельный урок по prestocks — единственному легальному способу покупать акции крупных частных компаний (SpaceX и другие) до их выхода на биржу. Выгоднее, чем брать по отдельности.',
+    link: LINKS.dual
+  },
+  strategy: {
+    title: '«Стратегия» — инвест-сообщество',
+    price: '2 490 ₽ / мес',
+    body: 'Закрытое сообщество с ежемесячной подпиской: аналитические разборы российского рынка, обзоры инструментов, макроэкономика, публикация сделок, регулярные эфиры, ответы на вопросы напрямую. Подходит и новичкам, и опытным.',
+    link: LINKS.strategy
+  },
+  package: {
+    title: '«Пакет Романова» — комплект материалов',
+    price: '990 ₽',
+    body: '20+ материалов из закрытых сообществ Сергея в одном пакете: видео-разборы, текстовые инструкции, методики анализа рынка. Бессрочный доступ. Для тех, кто хочет разобраться в базе без глубокого погружения.',
+    link: LINKS.package
+  },
+  redclub: {
+    title: 'Red Club Crypto — приватка со сделками',
+    price: 'по запросу',
+    body: 'Закрытое премиум-сообщество: Сергей в реальном времени показывает свои спотовые сделки — точки входа, точки выхода, фиксация прибыли. Без плеч и фьючерсов, только спот. Для тех, кто уже разобрался в базе и готов зарабатывать на крипте.',
+    link: LINKS.redclub
+  }
+};
+
+// Бесплатные воронки — лид-магниты
+const FREE_TOOLS = {
+  calc: {
+    name: 'Калькулятор: куда вложить деньги в 2026',
+    desc: 'Введите свою сумму и срок — получите 10+ конкретных вариантов вложений с реальной доходностью и нюансами, о которых обычно молчат.',
+    link: LINKS.free_calc
+  },
+  diag: {
+    name: 'Диагностика ваших денег',
+    desc: 'За несколько минут покажет, сколько вы теряете на инфляции прямо сейчас, и что ждёт ваши деньги через 5, 10 и 20 лет. Формулы, которыми Сергей пользуется лично для сверки ожидание/реальность.',
+    link: LINKS.free_diag
+  }
+};
+
+// ============ СТЕЙТ ============
+let state = {
+  name: '',
+  current: 0,
+  answers: [],
+  startedAt: null
+};
+
+// ============ ПЕРЕМЕШИВАНИЕ ============
+function shuffleQuestions() {
+  QUESTIONS.forEach(q => {
+    const indexed = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+    for (let i = indexed.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+    }
+    q.opts = indexed.map(o => o.text);
+    q.correct = indexed.findIndex(o => o.isCorrect);
+  });
+}
+
+// ============ ЛОГИКА КВИЗА ============
+function startQuiz() {
+  state.name = document.getElementById('userName').value.trim();
+  state.startedAt = new Date().toISOString();
+  state.current = 0;
+  state.answers = new Array(QUESTIONS.length).fill(null);
+  shuffleQuestions();
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[state.current];
+  const total = QUESTIONS.length;
+  const progress = ((state.current + 1) / total) * 100;
+
+  document.getElementById('progressFill').style.width = progress + '%';
+  document.getElementById('qCategory').textContent = CATEGORIES[q.cat].label;
+  document.getElementById('qCounter').textContent = `${state.current + 1} / ${total}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const optsBox = document.getElementById('qOptions');
+  optsBox.innerHTML = '';
+  const letters = ['А', 'Б', 'В', 'Г'];
+  q.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    if (state.answers[state.current] === idx) btn.classList.add('selected');
+    btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(idx);
+    optsBox.appendChild(btn);
+  });
+
+  document.getElementById('btnBack').style.visibility = state.current === 0 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').textContent = state.current === total - 1 ? 'Посмотреть результат' : 'Далее';
+  document.getElementById('btnNext').disabled = state.answers[state.current] === null;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectOption(idx) {
+  state.answers[state.current] = idx;
+  renderQuestion();
+}
+
+function nextQ() {
+  if (state.answers[state.current] === null) return;
+  if (state.current < QUESTIONS.length - 1) {
+    state.current++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (state.current > 0) {
+    state.current--;
+    renderQuestion();
+  }
+}
+
+// ============ РАСЧЁТ ============
+function calculateScores() {
+  const scores = {}, totals = {};
+  Object.keys(CATEGORIES).forEach(c => { scores[c] = 0; totals[c] = 0; });
+
+  QUESTIONS.forEach((q, i) => {
+    totals[q.cat]++;
+    if (state.answers[i] === q.correct) scores[q.cat]++;
+  });
+
+  const percents = {};
+  Object.keys(CATEGORIES).forEach(c => {
+    percents[c] = Math.round((scores[c] / totals[c]) * 100);
+  });
+
+  const totalCorrect = Object.values(scores).reduce((a, b) => a + b, 0);
+  const totalPercent = Math.round((totalCorrect / QUESTIONS.length) * 100);
+  return { scores, totals, percents, totalCorrect, totalPercent };
+}
+
+// Пороги по категории
+function getLevel(percent) {
+  if (percent >= 50) return 'strong';
+  if (percent >= 30) return 'medium';
+  return 'weak';
+}
+
+// Пороги по общему уровню
+function getOverallLevel(totalCorrect) {
+  if (totalCorrect >= 40) return 'expert';      // 74%+
+  if (totalCorrect >= 27) return 'practitioner'; // 50–72%
+  if (totalCorrect >= 18) return 'chaotic';      // 33–48%
+  return 'danger';                                // <33% — провал
+}
+
+// ============ ПРОФИЛЬ (ЭКСПЕРТНЫЙ РАЗБОР) ============
+function buildProfile(totalCorrect, totalPercent, percents) {
+  const level = getOverallLevel(totalCorrect);
+  const sorted = Object.keys(percents).sort((a, b) => percents[b] - percents[a]);
+  const topStrong = sorted.filter(k => percents[k] >= 50).slice(0, 3);
+  const topWeak = sorted.filter(k => percents[k] < 30).reverse().slice(0, 3);
+  const name = state.name;
+  const addr = name ? `${name}, ` : '';
+
+  const catList = (arr) => arr.map(k => CATEGORIES[k].label.toLowerCase()).join(', ');
+
+  let title, verdict, sub, portrait;
+
+  if (level === 'danger') {
+    title = `${addr}это <em style="color:var(--red)">опасная зона</em>`;
+    verdict = 'Опасная зона';
+    sub = 'вы теряете деньги, даже если этого не замечаете';
+
+    const p1 = `${addr}будем честны. Из 54 базовых вопросов правильно только ${totalCorrect} — это <span class="weak-tag">не «начинающий уровень», а провал</span>. Вопросы простые: что такое ключевая ставка, купон, вклад под инфляцию, стоп-лосс. Не знать этого в 2026 году — значит играть в инвестирование вслепую, где каждый шаг превращается в лотерею.`;
+
+    const p2 = topWeak.length
+      ? `Самые критичные зоны — <span class="weak-tag">${catList(topWeak)}</span>. Пока эти пробелы не закрыты, любой финансовый инструмент в ваших руках работает против вас: инфляция ест накопления, ставка ЦБ меняется — вы этого не замечаете, кто-то советует «купить биткоин» — вы покупаете вслепую.`
+      : `Пробелы почти во всех сферах. Целостной картины нет.`;
+
+    const p3 = topStrong.length
+      ? `Из плюсов: сфера <b>${catList(topStrong)}</b> — здесь база есть. От этого можно оттолкнуться.`
+      : `Сильных зон пока нет. Придётся строить с нуля — и это нормально, у всех был такой старт.`;
+
+    const p4 = `Начинать нужно не с покупки акций и не с крипты. Сначала — база: как работают деньги при инфляции, как устроены облигации и вклады, что делает ЦБ и почему это касается лично вас. Есть бесплатные материалы, чтобы стартовать без вложений — они ниже.`;
+
+    portrait = [p1, p2, p3, p4].join('</p><p>');
+  }
+
+  else if (level === 'chaotic') {
+    title = `${addr}у вас <em style="color:var(--yellow)">хаотичные знания</em>`;
+    verdict = 'Хаотично, но не безнадёжно';
+    sub = 'отдельные вещи знаете, целостной системы пока нет';
+
+    const p1 = `${addr}${totalCorrect} из 54 — вы понимаете, что рынок существует, знаете отдельные термины, но целостной системы у вас пока нет. Это как знать, что у машины есть тормоз, но не понимать, когда именно на него давить.`;
+
+    const p2 = topStrong.length
+      ? `Ваши сильные стороны — <b>${catList(topStrong)}</b>. Здесь база уже есть, можно двигаться дальше.`
+      : `Стабильно сильных сфер нет — знания распределены хаотично, без опоры.`;
+
+    const p3 = topWeak.length
+      ? `Критичные пробелы — <span class="weak-tag">${catList(topWeak)}</span>. Ходить с ними на рынок можно, но каждая ошибка будет стоить реальных денег, потому что вы не увидите её заранее.`
+      : `Провальных зон нет, но много «средних» — их нужно доводить до уверенного уровня.`;
+
+    const p4 = `Хорошая новость — база не такая большая. Её реально закрыть за пару недель системного разбора. Бесплатные материалы под слабые зоны — ниже, если хочется закрыть основы плотно — Пакет Романова с бессрочным доступом.`;
+
+    portrait = [p1, p2, p3, p4].join('</p><p>');
+  }
+
+  else if (level === 'practitioner') {
+    title = `${addr}вы <em>уверенный практик</em>`;
+    verdict = 'Уверенный практик';
+    sub = 'база есть, точечные пробелы можно закрыть быстро';
+
+    const p1 = `${addr}${totalCorrect} из 54 — это хороший практический уровень. У вас есть база, вы умеете работать с деньгами, и это уже даёт возможность не просто хранить их, а работать на них.`;
+
+    const p2 = topStrong.length
+      ? `Вы уверенно ориентируетесь в <b>${catList(topStrong)}</b> — эти сферы работают на вас.`
+      : `Сфер с уверенным уровнем немного — база размазана ровным слоем.`;
+
+    const p3 = topWeak.length
+      ? `Но есть точечные провалы — <span class="weak-tag">${catList(topWeak)}</span>. Без них портфель однобокий, и вы будете упускать доходность там, где она реально есть.`
+      : `Провалов нет, но и уверенного «5+» по большинству сфер пока тоже нет. Есть куда расти.`;
+
+    const p4 = `Сильный инвестор — не тот, кто хорошо разбирается в одном инструменте, а тот, кто понимает, как связаны облигации, акции, макро и защитные активы, и умеет их между собой балансировать. Для регулярной аналитики и практики — «Стратегия», для закрытия точечных пробелов — соответствующие интенсивы.`;
+
+    portrait = [p1, p2, p3, p4].join('</p><p>');
+  }
+
+  else {
+    // expert
+    title = `${addr}вы <em>осознанный инвестор</em>`;
+    verdict = 'Осознанный инвестор';
+    sub = 'база закрыта — время переходить к активной работе с портфелем';
+
+    const p1 = `${addr}${totalCorrect} из 54 — это уровень, при котором можно уже не изучать основы, а работать. Вы понимаете, как устроены основные инструменты, разбираетесь в макро, знаете правила игры.`;
+
+    const p2 = topStrong.length
+      ? `Ваши сильные зоны — <b>${catList(topStrong)}</b>. Это то, чем можно активно пользоваться уже сейчас.`
+      : `База ровная — без явных «выпирающих» сфер, но и без критичных провалов.`;
+
+    const p3 = topWeak.length
+      ? `Есть точечные провалы в <span class="weak-tag">${catList(topWeak)}</span> — но это уже не «критично», это тонкая настройка. Закрыть можно за счёт целевого материала.`
+      : `Пробелов ниже 30% нет. Дальше — не расширение базы, а глубина.`;
+
+    const p4 = `Сейчас рынок предлагает окно возможностей: длинные облигации на снижении ставки, крипта на споте с реальными точками входа, недооценённые бумаги в РФ. Ваша задача — не читать очередной учебник, а работать с портфелем в динамике. «Стратегия» — для системной аналитики. Red Club Crypto — если хотите зарабатывать на крипте по чужим сделкам, а не тратить месяцы на самостоятельный разбор.`;
+
+    portrait = [p1, p2, p3, p4].join('</p><p>');
+  }
+
+  return { title, verdict, sub, portrait: '<p>' + portrait + '</p>', level };
+}
+
+// ============ ЧТО ПОДТЯГИВАТЬ ============
+function buildVerdict(percents) {
+  const sorted = Object.keys(percents).sort((a, b) => percents[a] - percents[b]);
+  const weakOrMedium = sorted.filter(k => percents[k] < 50);
+  const items = weakOrMedium.slice(0, 4);
+
+  if (items.length === 0) return null;
+
+  return items.map(cat => ({
+    cat,
+    name: CATEGORIES[cat].label,
+    percent: percents[cat],
+    level: getLevel(percents[cat]),
+    text: CAT_WEAK_EXPLAIN[cat]
+  }));
+}
+
+// ============ РАДАР ============
+let chartInstance = null;
+
+function renderChart(percents) {
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+
+  const labels = Object.keys(CATEGORIES).map(k => CATEGORIES[k].short);
+  const data = Object.keys(CATEGORIES).map(k => percents[k]);
+
+  chartInstance = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Уровень знаний, %',
+        data: data,
+        backgroundColor: 'rgba(20, 216, 155, 0.2)',
+        borderColor: '#14D89B',
+        borderWidth: 2,
+        pointBackgroundColor: '#14D89B',
+        pointBorderColor: '#0A0E1A',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1A2332',
+          titleColor: '#E8EDF5',
+          bodyColor: '#14D89B',
+          borderColor: '#1F2A3A',
+          borderWidth: 1,
+          padding: 12,
+          callbacks: {
+            label: (ctx) => `${ctx.parsed.r}%`
+          }
+        }
+      },
+      scales: {
+        r: {
+          min: 0,
+          max: 100,
+          ticks: {
+            stepSize: 25,
+            color: '#5A6478',
+            backdropColor: 'transparent',
+            font: { size: 10 }
+          },
+          grid: { color: 'rgba(31, 42, 58, 0.8)' },
+          angleLines: { color: 'rgba(31, 42, 58, 0.8)' },
+          pointLabels: {
+            color: '#E8EDF5',
+            font: { size: 12, family: 'Inter', weight: '500' }
+          }
+        }
+      }
+    }
+  });
+}
+
+// ============ ЛОГИКА РЕКОМЕНДАЦИЙ ============
+function buildRecommendations(percents, totalCorrect, level) {
+  const products = [];
+  const freeTools = [];
+
+  const bondsWeak   = percents.bonds < 50;
+  const stocksWeak  = percents.usa < 50 || percents.rus < 50;
+  const cryptoWeak  = percents.crypto < 50;
+  const savingsWeak = percents.savings < 50 || percents.macro < 50;
+
+  // === Бесплатные воронки — для слабого и среднего уровня ===
+  if (level === 'danger' || level === 'chaotic') {
+    if (savingsWeak || bondsWeak) {
+      freeTools.push({ ...FREE_TOOLS.diag, why: 'если проседают накопления, макро или облигации' });
+    }
+    if (stocksWeak) {
+      freeTools.push({ ...FREE_TOOLS.calc, why: 'если проседают акции или не знаете, куда вложить сумму' });
+    }
+    // если ничего конкретного не выделилось, но уровень провальный — оба
+    if (freeTools.length === 0) {
+      freeTools.push({ ...FREE_TOOLS.diag, why: 'старт с нуля — начинать надо с денег, которые уже есть' });
+      freeTools.push({ ...FREE_TOOLS.calc, why: 'вторая часть — куда эти деньги можно направить' });
+    }
+  }
+
+  // === Продукты ===
+
+  // 1. Точечные интенсивы — под слабые зоны (для всех уровней с пробелами)
+  if (bondsWeak && stocksWeak) {
+    products.push({ ...PRODUCTS.dual, why: 'закрывает сразу облигации + акции + prestocks' });
+  } else {
+    if (bondsWeak)  products.push({ ...PRODUCTS.bonds,  why: 'закрывает пробел в облигациях' });
+    if (stocksWeak) products.push({ ...PRODUCTS.stocks, why: 'закрывает пробел в западных и российских акциях' });
+  }
+
+  // 2. Пакет Романова — для слабого и среднего уровня (нужна база)
+  if (level === 'danger' || level === 'chaotic') {
+    products.push({ ...PRODUCTS.package, why: 'системная база по всем инструментам от А до Я' });
+  }
+
+  // 3. Стратегия — для всех, кроме самого провального (там сначала база)
+  if (level !== 'danger') {
+    products.push({ ...PRODUCTS.strategy, why: 'аналитика по рынку в динамике + прямой контакт с командой' });
+  } else {
+    // Для провала — Стратегия тоже актуальна, но в конце и с иной формулировкой
+    products.push({ ...PRODUCTS.strategy, why: 'когда база будет закрыта — регулярная аналитика для движения дальше' });
+  }
+
+  // 4. Red Club Crypto — для тех, кто разобрался
+  if (level === 'expert' || (level === 'practitioner' && !cryptoWeak)) {
+    products.push({ ...PRODUCTS.redclub, why: 'вы разобрались в базе — время зарабатывать на крипте по готовым сделкам' });
+  }
+
+  return { products, freeTools };
+}
+
+// ============ ПОКАЗ РЕЗУЛЬТАТА ============
+function showResults() {
+  const { scores, percents, totalCorrect, totalPercent } = calculateScores();
+  const profile = buildProfile(totalCorrect, totalPercent, percents);
+  const verdict = buildVerdict(percents);
+  const { products, freeTools } = buildRecommendations(percents, totalCorrect, profile.level);
+
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-results').classList.add('active');
+
+  // Заголовок
+  document.getElementById('resultTitle').innerHTML = profile.title;
+
+  // Score
+  document.getElementById('totalScore').textContent = totalCorrect;
+  const scoreEl = document.querySelector('.score-big');
+  scoreEl.className = 'score-big ' + (profile.level === 'expert' || profile.level === 'practitioner' ? 'strong' : profile.level === 'chaotic' ? 'medium' : 'weak');
+  document.getElementById('totalVerdict').textContent = profile.verdict;
+  document.getElementById('totalSub').textContent = profile.sub;
+
+  // Portrait
+  document.getElementById('portraitText').innerHTML = profile.portrait;
+
+  // Радар
+  setTimeout(() => renderChart(percents), 100);
+
+  // Разбор по сферам
+  const breakdown = document.getElementById('breakdown');
+  breakdown.innerHTML = '';
+  const sorted = Object.keys(CATEGORIES).sort((a, b) => percents[b] - percents[a]);
+  sorted.forEach(cat => {
+    const lvl = getLevel(percents[cat]);
+    const item = document.createElement('div');
+    item.className = 'brk-item';
+    item.setAttribute('data-level', lvl);
+    item.innerHTML = `
+      <div>
+        <div class="brk-cat">${CATEGORIES[cat].label}</div>
+        <div class="brk-bar"><div class="brk-bar-fill" style="width:${percents[cat]}%"></div></div>
+      </div>
+      <div class="brk-score">${percents[cat]}%</div>
+    `;
+    breakdown.appendChild(item);
+  });
+
+  // Verdict — что подтягивать
+  const verdictBlock = document.getElementById('verdictBlock');
+  const verdictItems = document.getElementById('verdictItems');
+  if (verdict && verdict.length > 0) {
+    verdictBlock.style.display = 'block';
+    document.getElementById('verdictTitle').textContent =
+      profile.level === 'expert' ? 'Тонкая настройка' : 'Что подтягивать в первую очередь';
+    verdictItems.innerHTML = '';
+    verdict.forEach(v => {
+      const item = document.createElement('div');
+      item.className = 'verdict-item';
+      item.innerHTML = `
+        <div class="verdict-item-head">
+          <span class="verdict-item-name">${v.name}</span>
+          <span class="verdict-item-percent ${v.level}">${v.percent}%</span>
+        </div>
+        <div class="verdict-item-text">${v.text}</div>
+      `;
+      verdictItems.appendChild(item);
+    });
+  } else {
+    verdictBlock.style.display = 'none';
+  }
+
+  // Free tools
+  const freeBlock = document.getElementById('freeBlock');
+  const freeItemsEl = document.getElementById('freeItems');
+  if (freeTools.length > 0) {
+    freeBlock.style.display = 'block';
+    freeItemsEl.innerHTML = '';
+    freeTools.forEach(f => {
+      const el = document.createElement('div');
+      el.className = 'free-item';
+      el.innerHTML = `
+        <div class="free-item-content">
+          <div class="free-item-name">${f.name}</div>
+          <div class="free-item-desc">${f.desc}</div>
+        </div>
+        <a href="${f.link}" class="free-item-btn" target="_blank" rel="noopener">Забрать</a>
+      `;
+      freeItemsEl.appendChild(el);
+    });
+  } else {
+    freeBlock.style.display = 'none';
+  }
+
+  // Продукты
+  document.getElementById('recsLead').textContent =
+    profile.level === 'expert'
+      ? 'Инструменты для тех, кто уже понимает, что делает.'
+      : profile.level === 'practitioner'
+      ? 'Материалы, чтобы закрыть точечные пробелы и работать системнее.'
+      : 'Системные материалы, чтобы закрыть базу и перестать теряться на рынке.';
+
+  const recsList = document.getElementById('recsList');
+  recsList.innerHTML = '';
+  products.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'rec-card';
+    card.innerHTML = `
+      <div class="rec-card-head">
+        <div class="rec-card-title">${p.title}</div>
+        <div class="rec-card-price">${p.price}</div>
+      </div>
+      <div class="rec-card-why">→ ${p.why}</div>
+      <div class="rec-card-body">${p.body}</div>
+      <a href="${p.link}" class="rec-card-btn" target="_blank" rel="noopener">Посмотреть</a>
+    `;
+    recsList.appendChild(card);
+  });
+
+  // Сохранение
+  saveResults({ scores, percents, totalCorrect, level: profile.level });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ СОХРАНЕНИЕ ============
+function saveResults(result) {
+  const payload = {
+    name: state.name || 'аноним',
+    startedAt: state.startedAt,
+    finishedAt: new Date().toISOString(),
+    totalCorrect: result.totalCorrect,
+    level: result.level,
+    percents: result.percents,
+    scores: result.scores,
+    answers: state.answers,
+    userAgent: navigator.userAgent
+  };
+
+  try {
+    const history = JSON.parse(localStorage.getItem('diagnostika_history') || '[]');
+    history.push(payload);
+    localStorage.setItem('diagnostika_history', JSON.stringify(history));
+    localStorage.setItem('diagnostika_last', JSON.stringify(payload));
+  } catch (e) { /* ignore */ }
+
+  if (WEBHOOK_URL) {
+    fetch(WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => { /* тихо */ });
+  }
+}
+
+function restart() {
+  state = { name: '', current: 0, answers: [], startedAt: null };
+  document.getElementById('userName').value = '';
+  document.getElementById('screen-results').classList.remove('active');
+  document.getElementById('screen-intro').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
